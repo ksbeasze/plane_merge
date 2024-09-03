@@ -24,12 +24,12 @@ import java.sql.Timestamp;
  *
  */
 
-public class TransitData {
+public class TransitDataV1 {
 	private Vehicle vehicle;
 	private TripTimePoint ctp, ntp;
 	private CurrentPerformanceStatus cps;
 
-	public TransitData(){
+	public TransitDataV1(){
 		vehicle = new Vehicle();
 		ctp = new TripTimePoint();
 		ntp = new TripTimePoint();

@@ -30,12 +30,12 @@ import org.slf4j.LoggerFactory;
  *
  */
 
-public class RetrieveTransitData {
-	private static final Logger _log = LoggerFactory.getLogger(RetrieveTransitData.class);
+public class RetrieveTransitDataV1 {
+	private static final Logger _log = LoggerFactory.getLogger(RetrieveTransitDataV1.class);
 	
 	String query = "";
 	
-	public RetrieveTransitData(){
+	public RetrieveTransitDataV1(){
 		query = "(SELECT" +
 				"				v.vehicle_id," +
 				"				v.loc_x AS 'latitude'," +

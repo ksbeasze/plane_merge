@@ -24,7 +24,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
 
-import edu.usf.cutr.realtime.hart.models.TransitData;
+import edu.usf.cutr.realtime.hart.models.TransitDataV2;
 
 /**
  * 
@@ -32,12 +32,12 @@ import edu.usf.cutr.realtime.hart.models.TransitData;
  *
  */
 
-public class ResultSetDecrypt {
+public class ResultSetDecryptV2 {
 	private ResultSet rs;
 	private ResultSetMetaData rsmd;
 	private HashMap<String, Integer> columnInfo;
 
-	public ResultSetDecrypt(ResultSet rs){
+	public ResultSetDecryptV2(ResultSet rs){
 		this.rs = rs;
 		try {
 			this.rsmd = rs.getMetaData();
@@ -50,11 +50,11 @@ public class ResultSetDecrypt {
 
 	}
 	
-	public ArrayList<TransitData> decrypt(){
-		ArrayList<TransitData> transitData = new ArrayList<TransitData>();
+	public ArrayList<TransitDataV2> decrypt(){
+		ArrayList<TransitDataV2> transitData = new ArrayList<TransitDataV2>();
 		try {
 			while(rs.next()){
-				TransitData td = convertRowToTransitData();
+				TransitDataV2 td = convertRowToTransitData();
 			    if(td!=null)
 			        transitData.add(td);
 			}
@@ -73,10 +73,10 @@ public class ResultSetDecrypt {
 		return columnInfo;
 	}
 	
-	public TransitData convertRowToTransitData() {
+	public TransitDataV2 convertRowToTransitData() {
         Iterator<String> columnNames = columnInfo.keySet().iterator();
         
-        TransitData td = null;
+        TransitDataV2 td = null;
         
         while (columnNames.hasNext()) {
                 String colName = columnNames.next();
@@ -86,7 +86,7 @@ public class ResultSetDecrypt {
                     continue;
                 
                 if(td == null) {
-                    td = new TransitData();
+                    td = new TransitDataV2();
                 }
                 
                 td.setCorrectTransitDataProperties(colName, data);

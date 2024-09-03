@@ -50,11 +50,11 @@ import com.google.transit.realtime.GtfsRealtime.TripUpdate.StopTimeEvent;
 import com.google.transit.realtime.GtfsRealtime.TripUpdate.StopTimeUpdate;
 
 import edu.usf.cutr.realtime.hart.models.CurrentPerformanceStatus;
-import edu.usf.cutr.realtime.hart.models.TransitData;
+import edu.usf.cutr.realtime.hart.models.TransitDataV1;
 import edu.usf.cutr.realtime.hart.models.TripTimePoint;
 import edu.usf.cutr.realtime.hart.models.Vehicle;
-import edu.usf.cutr.realtime.hart.sql.ResultSetDecrypt;
-import edu.usf.cutr.realtime.hart.sql.RetrieveTransitData;
+import edu.usf.cutr.realtime.hart.sql.ResultSetDecryptV1;
+import edu.usf.cutr.realtime.hart.sql.RetrieveTransitDataV1;
 import edu.usf.cutr.realtime.hart.sql.connection.Properties;
 
 /**
@@ -64,8 +64,8 @@ import edu.usf.cutr.realtime.hart.sql.connection.Properties;
  */
 
 @Singleton
-public class HartToGtfsRealtimeService{
-	private static final Logger _log = LoggerFactory.getLogger(HartToGtfsRealtimeService.class);
+public class HartToGtfsRealtimeServiceV1{
+	private static final Logger _log = LoggerFactory.getLogger(HartToGtfsRealtimeServiceV1.class);
 
 	private volatile FeedMessage _tripUpdatesMessage = GtfsRealtimeLibrary.createFeedMessageBuilder().build();
 
@@ -79,17 +79,17 @@ public class HartToGtfsRealtimeService{
 
 	private Connection _conn = null;
 
-	private RetrieveTransitData _rtd = null;
+	private RetrieveTransitDataV1 _rtd = null;
 
 	/**
 	 * How often data will be updated, in seconds
 	 */
 	private int _refreshInterval = 30;
 
-	public HartToGtfsRealtimeService(){
+	public HartToGtfsRealtimeServiceV1(){
 		Properties connProps = getConnectionProperties();
 		_conn = getConnection(connProps);;
-		_rtd = new RetrieveTransitData();
+		_rtd = new RetrieveTransitDataV1();
 	}
 	
 	public void setRefreshInterval(int refreshInterval) {
@@ -150,19 +150,19 @@ public class HartToGtfsRealtimeService{
 		return conn;
 	}
 
-	private ArrayList<TransitData> getOrbcadTransitData(){
+	private ArrayList<TransitDataV1> getOrbcadTransitData(){
 		ResultSet rs = _rtd.executeQuery(_conn);
-		ResultSetDecrypt rsd = new ResultSetDecrypt(rs);
-		ArrayList<TransitData> transitData = rsd.decrypt();
+		ResultSetDecryptV1 rsd = new ResultSetDecryptV1(rs);
+		ArrayList<TransitDataV1> transitData = rsd.decrypt();
 		_log.info(transitData.toString());
 		return transitData;
 	}
 
-	private void buildTripUpdates(ArrayList<TransitData> transitData){
+	private void buildTripUpdates(ArrayList<TransitDataV1> transitData){
 		FeedMessage.Builder tripUpdates = GtfsRealtimeLibrary.createFeedMessageBuilder();
 
 		for(int i=0; i<transitData.size(); i++){
-			TransitData td = transitData.get(i);
+			TransitDataV1 td = transitData.get(i);
 			Vehicle v = td.getVehicle();
 			TripTimePoint ntp = td.getNextTripTimePoint();
 			CurrentPerformanceStatus cps = td.getCurrentPerformanceStatus();
@@ -223,11 +223,11 @@ public class HartToGtfsRealtimeService{
 		_gtfsRealtimeProvider.setTripUpdates(_tripUpdatesMessage);
 	}
 
-	private void buildVehiclePositions(ArrayList<TransitData> transitData){
+	private void buildVehiclePositions(ArrayList<TransitDataV1> transitData){
 		FeedMessage.Builder vehiclePositions = GtfsRealtimeLibrary.createFeedMessageBuilder();
 
 		for(int i=0; i<transitData.size(); i++){
-			TransitData td = transitData.get(i);
+			TransitDataV1 td = transitData.get(i);
 			Vehicle v = td.getVehicle();
 			CurrentPerformanceStatus cps = td.getCurrentPerformanceStatus();
 			double lat = v.getLat();
@@ -278,7 +278,7 @@ public class HartToGtfsRealtimeService{
 
 	public void writeGtfsRealtimeOutput() {
 		_log.info("Writing Hart GTFS realtime...");
-		ArrayList<TransitData> transitData = getOrbcadTransitData();
+		ArrayList<TransitDataV1> transitData = getOrbcadTransitData();
 		buildTripUpdates(transitData);
 		buildVehiclePositions(transitData);
 		_log.info("tripUpdates = "+_tripUpdatesMessage.getEntityCount());
