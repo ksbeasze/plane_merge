@@ -1,4 +1,4 @@
-# HA3D_simulator
+# predictors
 
 The main goal of this project is to convert the transit data of Hillsborough Area Regional Transit (HART) to GTFS realtime feed.
 
